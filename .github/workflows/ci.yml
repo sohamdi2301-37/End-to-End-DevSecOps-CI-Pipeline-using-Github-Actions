@@ -38,3 +38,10 @@ jobs:
       # Step 4: Execute automated API tests
       - name: Run automated tests
         run: npm test
+      # Step 4: Scan dependencies for vulnerabilities
+      - name: Dependency security audit
+        run: npm audit --audit-level=high
+
+      # Step 5: Execute automated API tests
+      - name: Run automated tests
+        run: npm test
