@@ -3,6 +3,7 @@ const express = require('express');
 
 const app = express();
 
+app.disable('x-powered-by');
 // Root endpoint
 app.get('/', (req, res) => {
     res.json({

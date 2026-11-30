@@ -33,3 +33,9 @@ test('GET /api/tasks should return three tasks', async () => {
     assert.equal(response.body.totalTasks, 3);
     assert.equal(response.body.data.length, 3);
 });
+// Test 4: Express should not expose framework information
+test('API should not expose X-Powered-By header', async () => {
+    const response = await request(app).get('/');
+
+    assert.equal(response.headers['x-powered-by'], undefined);
+});
