@@ -4,3 +4,9 @@ node_modules/
 !.env.example
 coverage/
 npm-debug.log*
+
+# Docker image archives
+*.tar
+
+# Trivy scan reports
+trivy-report*.json
