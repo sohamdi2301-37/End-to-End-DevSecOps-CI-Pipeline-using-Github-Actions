@@ -76,3 +76,45 @@ jobs:
 
           docker push "$DOCKERHUB_USERNAME/devsecops-api:latest"
           docker push "$DOCKERHUB_USERNAME/devsecops-api:$IMAGE_TAG"
+
+      # Step 10: Send Slack notification when pipeline succeeds
+      - name: Slack success notification
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          message=":white_check_mark: *DevSecOps CI Pipeline PASSED*
+          Repository: ${GITHUB_REPOSITORY}
+          Branch: ${GITHUB_REF_NAME}
+          Commit: ${GITHUB_SHA}
+          Run: ${RUN_URL}"
+
+          payload=$(jq -n --arg text "$message" '{text: $text}')
+
+          curl --fail --silent --show-error --retry 2 \
+            -X POST \
+            -H "Content-Type: application/json" \
+            --data "$payload" \
+            "$SLACK_WEBHOOK_URL"
+
+      # Step 11: Send Slack notification when pipeline fails
+      - name: Slack failure notification
+        if: failure() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          message=":x: *DevSecOps CI Pipeline FAILED*
+          Repository: ${GITHUB_REPOSITORY}
+          Branch: ${GITHUB_REF_NAME}
+          Commit: ${GITHUB_SHA}
+          Run: ${RUN_URL}"
+
+          payload=$(jq -n --arg text "$message" '{text: $text}')
+
+          curl --fail --silent --show-error --retry 2 \
+            -X POST \
+            -H "Content-Type: application/json" \
+            --data "$payload" \
+            "$SLACK_WEBHOOK_URL"
